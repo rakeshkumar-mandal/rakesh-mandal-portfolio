@@ -22,7 +22,13 @@ export default function AdminLogin() {
       await login(form.email, form.password);
       navigate('/admin', { replace: true });
     } catch (err) {
-      setError(err.response?.data?.message || 'Invalid credentials');
+      const data = err.response?.data;
+      const validationMsg = data?.errors?.map((item) => item.msg).join(', ');
+      setError(
+        data?.message ||
+          validationMsg ||
+          (err.response ? `Login failed (${err.response.status}).` : 'Cannot reach server. Please try again.')
+      );
     } finally {
       setLoading(false);
     }
