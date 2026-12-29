@@ -475,3 +475,175 @@ footer{border-top:1px solid var(--border);padding:40px 5%;display:flex;align-ite
   .project-mobile-actions .btn-danger{padding:6px 10px}
 }
 
+/* ────────────────────────────────────────────
+   MOBILE NAVBAR DRAWER
+──────────────────────────────────────────── */
+.nav-actions{display:flex;align-items:center;gap:10px}
+.nav-mobile-toggle{
+  display:none;
+  align-items:center;
+  justify-content:center;
+  width:40px;
+  height:40px;
+  border-radius:10px;
+  border:1px solid var(--border);
+  background:var(--glass);
+  color:var(--text);
+  font-size:20px;
+  cursor:pointer;
+}
+.nav-mobile-drawer{
+  position:absolute;
+  top:100%;
+  left:0;
+  right:0;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  padding:16px 5% 22px;
+  background:rgba(5,8,22,0.96);
+  backdrop-filter:blur(24px);
+  border-bottom:1px solid var(--border);
+}
+.nav-mobile-drawer a{
+  color:var(--muted);
+  text-decoration:none;
+  font-size:15px;
+  font-weight:500;
+  padding:10px 6px;
+  border-bottom:1px solid rgba(255,255,255,0.05);
+  transition:color 0.2s;
+}
+.nav-mobile-drawer a:hover{color:var(--cyan)}
+@media(max-width:900px){
+  .nav-mobile-toggle{display:flex}
+  .nav-actions .nav-cta{display:none}
+}
+
+/* ────────────────────────────────────────────
+   SHIMMER SKELETON LOADER
+──────────────────────────────────────────── */
+.skeleton-card{pointer-events:none}
+.skeleton{
+  background:linear-gradient(90deg,rgba(255,255,255,0.04) 25%,rgba(255,255,255,0.09) 50%,rgba(255,255,255,0.04) 75%);
+  background-size:200% 100%;
+  animation:shimmer 1.5s infinite;
+  border-radius:8px;
+}
+.skeleton-img{height:180px;border-radius:0}
+.skeleton-title{height:22px;width:62%;margin-bottom:12px}
+.skeleton-line{height:12px;width:100%;margin-bottom:8px}
+.skeleton-line.short{width:75%}
+.skeleton-pill{height:22px;width:64px;border-radius:100px}
+@keyframes shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+
+/* ────────────────────────────────────────────
+   SUBTLE SPOTLIGHT HOVER ON CARDS
+──────────────────────────────────────────── */
+.skill-card,.proj-card,.cert-card,.goal-card,.gh-stat{
+  will-change:transform;
+}
+.proj-card::after,.goal-card::after,.gh-stat::after{
+  content:'';
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  background:radial-gradient(240px circle at 50% 0%,rgba(0,245,255,0.08),transparent 70%);
+  opacity:0;
+  pointer-events:none;
+  transition:opacity 0.3s ease;
+}
+.gh-stat,.goal-card{position:relative;overflow:hidden}
+.proj-card:hover::after,.goal-card:hover::after,.gh-stat:hover::after{opacity:1}
+
+/* ────────────────────────────────────────────
+   WORKFLOW GRID & MOBILE SWIPE CAROUSELS
+──────────────────────────────────────────── */
+.workflow-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:18px;
+}
+.mobile-swipe-hint{
+  display:none;
+  margin-top:12px;
+  font-size:12px;
+  color:var(--cyan);
+  font-family:'JetBrains Mono',monospace;
+  letter-spacing:0.3px;
+  opacity:0.85;
+}
+
+@media(max-width:768px){
+  /* Tighter vertical rhythm so mobile doesn't feel overly long */
+  section{padding:64px 5%}
+  .hero{padding:104px 5% 56px;min-height:auto}
+  .skills-wrap{margin-top:36px}
+  .skills-cat{margin-bottom:28px}
+  .proj-grid,.cert-grid,.gh-section,.exp-timeline,.contact-grid{margin-top:32px}
+  .gh-section{padding:24px 18px}
+  .resume-section{padding:32px 20px}
+  .contact-form{padding:24px 18px}
+
+  .mobile-swipe-hint{display:block}
+
+  /* Horizontal scroll-snap carousels with next-card peek */
+  .proj-grid,
+  .cert-grid,
+  .workflow-grid,
+  .skills-grid{
+    display:flex;
+    flex-wrap:nowrap;
+    overflow-x:auto;
+    scroll-snap-type:x mandatory;
+    -webkit-overflow-scrolling:touch;
+    gap:14px;
+    padding-bottom:10px;
+    margin-left:-5%;
+    margin-right:-5%;
+    padding-left:5%;
+    padding-right:5%;
+    scrollbar-width:none;
+  }
+  .proj-grid::-webkit-scrollbar,
+  .cert-grid::-webkit-scrollbar,
+  .workflow-grid::-webkit-scrollbar,
+  .skills-grid::-webkit-scrollbar{
+    display:none;
+  }
+
+  .proj-grid > .proj-card{
+    flex:0 0 84vw;
+    max-width:340px;
+    scroll-snap-align:start;
+  }
+  .cert-grid > .cert-card{
+    flex:0 0 76vw;
+    max-width:290px;
+    scroll-snap-align:start;
+  }
+  .workflow-grid > .gh-stat{
+    flex:0 0 76vw;
+    max-width:290px;
+    scroll-snap-align:start;
+  }
+  .skills-grid > .skill-card{
+    flex:0 0 118px;
+    padding:14px 10px;
+    scroll-snap-align:start;
+  }
+
+  /* Keep project cards slightly tighter on phone */
+  .proj-img{height:140px;font-size:46px}
+  .proj-body{padding:18px}
+
+  /* Keep workflow/cert carousels flush inside rounded container */
+  .workflow-grid{
+    margin-left:-18px;
+    margin-right:-18px;
+    padding-left:18px;
+    padding-right:18px;
+  }
+}
+
+

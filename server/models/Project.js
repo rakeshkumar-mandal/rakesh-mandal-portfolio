@@ -5,6 +5,11 @@ const tagSchema = new mongoose.Schema({
   type: { type: String, enum: ['cyan', 'violet', 'green', 'orange'], default: 'cyan' },
 }, { _id: false });
 
+const urlValidator = {
+  validator: (v) => v === '' || /^https?:\/\/.+/i.test(v),
+  message: 'URL must start with http:// or https://',
+};
+
 const projectSchema = new mongoose.Schema(
   {
     title: { type: String, required: [true, 'Project title is required'], trim: true },
@@ -15,8 +20,8 @@ const projectSchema = new mongoose.Schema(
       default: 'linear-gradient(135deg,#0a1628,#1a0540)',
     },
     tags: [tagSchema],
-    liveUrl: { type: String, default: '', trim: true },
-    githubUrl: { type: String, default: '', trim: true },
+    liveUrl: { type: String, default: '', trim: true, validate: urlValidator },
+    githubUrl: { type: String, default: '', trim: true, validate: urlValidator },
     featured: { type: Boolean, default: false },
     featuredLabel: { type: String, default: '' },
     order: { type: Number, default: 0 },

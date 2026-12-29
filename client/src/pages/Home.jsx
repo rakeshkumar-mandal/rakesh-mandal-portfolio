@@ -12,16 +12,28 @@ import Certifications from '../components/Certifications';
 import Resume from '../components/Resume';
 import Contact from '../components/Contact';
 import Footer from '../components/Footer';
+import ScrollControls from '../components/ScrollControls';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 import api from '../utils/api';
 
 export default function Home() {
-  const [loaded, setLoaded] = useState(false);
+  const [loaded, setLoaded] = useState(() => sessionStorage.getItem('portfolio_loaded') === '1');
   useScrollReveal();
 
+  const handleLoaderComplete = () => {
+    sessionStorage.setItem('portfolio_loaded', '1');
+    setLoaded(true);
+  };
+
   useEffect(() => {
-    const sessionId = sessionStorage.getItem('sid') || Math.random().toString(36).slice(2);
+    if (sessionStorage.getItem('visit_logged') === '1') return;
+    sessionStorage.setItem('visit_logged', '1');
+
+    const sessionId =
+      sessionStorage.getItem('sid') ||
+      (window.crypto?.randomUUID ? window.crypto.randomUUID() : Math.random().toString(36).slice(2));
     sessionStorage.setItem('sid', sessionId);
+
     api.post('/analytics', {
       page: 'home',
       sessionId,
@@ -31,7 +43,7 @@ export default function Home() {
 
   return (
     <>
-      {!loaded && <Loader onComplete={() => setLoaded(true)} />}
+      {!loaded && <Loader onComplete={handleLoaderComplete} />}
       <div
         className="content"
         style={{
@@ -61,6 +73,7 @@ export default function Home() {
         <Contact />
         <div className="section-divider" />
         <Footer />
+        <ScrollControls />
       </div>
     </>
   );

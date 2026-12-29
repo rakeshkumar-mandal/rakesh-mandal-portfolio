@@ -1,3 +1,5 @@
+import { FiCode, FiCpu, FiLayers, FiTrendingUp } from 'react-icons/fi';
+
 export default function About() {
   return (
     <section id="about">
@@ -30,22 +32,22 @@ export default function About() {
           <div className="goal-cards">
             {[
                 { 
-                  icon: '🚀', 
+                  icon: <FiCode />, 
                   title: 'Software Engineering Role', 
                   desc: 'Join as an SDE to build user-centric web apps and write clean, maintainable code.' 
                 },
                 { 
-                  icon: '🧠', 
+                  icon: <FiCpu />, 
                   title: 'AI Integration', 
                   desc: 'Integrate AI APIs like Gemini to build smart applications that solve real-world problems.' 
                 },
                 { 
-                  icon: '💻', 
+                  icon: <FiLayers />, 
                   title: 'Continuous Learning', 
                   desc: 'Explore modern frameworks like Next.js and build full-stack projects to strengthen development skills.' 
                 },
                 { 
-                  icon: '📈', 
+                  icon: <FiTrendingUp />, 
                   title: 'Problem Solving (DSA)', 
                   desc: 'Practice C++ DSA consistently to enhance logical thinking and write optimized code.' 
                 },

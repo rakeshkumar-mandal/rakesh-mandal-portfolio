@@ -1,74 +1,77 @@
 # Rakesh Kumar Mandal — MERN Stack Developer Portfolio
 
-A full-stack developer portfolio built from scratch with a dark glassmorphic UI, Three.js particle background, and a complete custom-built admin dashboard — not a template.
+A full-stack developer portfolio built from scratch with a dark glassmorphic UI, Three.js particle background, and a modular, JWT-protected admin dashboard — not a template.
 
-🔗 **Live Site**: [https://rakeshkumarmandal.vercel.app/](https://rakeshkumarmandal.vercel.app/)
-🔗 **GitHub**: [github.com/rakeshkumar-mandal](https://github.com/rakeshkumar-mandal)
-📧 **Contact**: rakeshmandaltech@gmail.com
-💼 **LinkedIn**: [linkedin.com/in/rakesh-kumar-mandal](https://www.linkedin.com/in/rakesh-kumar-mandal/)
-
----
-
-## Why this project
-
-Most student portfolios are static one-pagers. This one is a real full-stack application — the admin dashboard lets me add, edit, and manage projects without touching code, track visitor analytics, and receive contact form messages directly to my inbox. Built to demonstrate practical MERN stack skills, not just a UI clone.
+- **Live Site**: https://rakeshkumarmandal.vercel.app/
+- **GitHub**: https://github.com/rakeshkumar-mandal
+- **LinkedIn**: https://www.linkedin.com/in/rakesh-kumar-mandal/
+- **Contact**: rakeshmandaltech@gmail.com
 
 ---
 
 ## Features
 
-**Public site**
-- Three.js animated particle background (mouse-reactive on desktop)
-- Typing animation cycling through role titles
-- Scroll-triggered animated skill bars
-- Projects pulled live from MongoDB
-- Experience timeline, certifications, GitHub stats
-- Contact form with email notifications (Resend)
-- Resume download with tracking
-- Fully responsive — tested on mobile, tablet, desktop
+**Public Site**
+- Optimized Three.js particle background (reduced particles on mobile + `prefers-reduced-motion` support)
+- Route-based code splitting (`React.lazy` + `Suspense`) for fast initial load
+- Scroll progress bar & smooth Back-to-Top button
+- Typing animation cycling through developer roles
+- Scroll-triggered animations with `IntersectionObserver` + `MutationObserver`
+- Projects fetched live from MongoDB (with fallback data)
+- "How I Build Apps" engineering workflow section
+- Experience timeline, training milestones, and resume download
+- Contact form with email notifications via Resend
 
-**Admin dashboard** (JWT-protected, fully responsive with mobile hamburger nav)
-- Add / edit / delete projects without redeploying
-- Toggle project visibility on/off
-- View and manage contact messages (mark read, delete)
-- Visitor analytics — total visits, today, this week, unique IPs
-- Rate-limited login and contact endpoints
+**Admin Dashboard** (JWT-protected, modular & responsive)
+- Split into clean tab components (`OverviewTab`, `ProjectsTab`, `MessagesTab`, `AnalyticsTab`, `ProjectForm`)
+- Custom glassmorphic `ConfirmModal` & auto-dismiss `Toast` notifications
+- Add, edit, toggle visibility, and delete projects without redeploying
+- Manage contact messages (mark read, delete)
+- Visitor analytics (total visits, today, this week, unique IPs)
+- Global & endpoint-specific rate limiting + Helmet security headers
 
 ---
 
-## Tech stack
+## Tech Stack
 
 | Layer | Technology |
 |---|---|
-| Frontend | React, Vite, React Router, Three.js |
+| Frontend | React 19, Vite, React Router v7, Axios, Three.js |
 | Backend | Node.js, Express.js |
 | Database | MongoDB Atlas (Mongoose) |
-| Auth | JWT + bcrypt |
+| Auth & Security | JWT, bcryptjs, Helmet, CORS, express-rate-limit |
 | Email | Resend |
 | Deployment | Vercel (frontend) · Render (backend) |
-| Security | Helmet, CORS, express-rate-limit |
 
 ---
 
-## Project structure
+## Project Structure
 
-```
+```text
 portfolio-mern/
-├── server/                # Express REST API
-│   ├── middleware/         # auth, rate limiting
+├── server/
+│   ├── middleware/          # JWT auth, rate limiters
 │   ├── models/              # User, Project, Message, Analytics
-│   ├── routes/                # auth, projects, contact, analytics, resume
-│   └── utils/seeder.js     # seeds admin user + sample projects
-└── client/                 # React + Vite frontend
-    ├── src/components/      # Navbar, Hero, Skills, Projects, etc.
-    ├── src/pages/            # Home, AdminLogin, Admin, NotFound
-    ├── src/context/          # AuthContext (JWT session)
-    └── src/utils/api.js     # Axios instance + auth interceptor
+│   ├── routes/              # auth, projects, contact, analytics, resume, github
+│   ├── utils/seeder.js      # seeds admin user + sample projects
+│   ├── .env.example         # backend environment template
+│   └── index.js             # Express entry point
+└── client/
+    ├── src/
+    │   ├── components/
+    │   │   ├── admin/       # OverviewTab, ProjectsTab, MessagesTab, AnalyticsTab,
+    │   │   │                # ProjectForm, MessageCard, ConfirmModal, Toast
+    │   │   └── ...          # Navbar, Hero, About, Skills, Projects, ScrollControls, etc.
+    │   ├── context/         # AuthContext (JWT session)
+    │   ├── hooks/           # useScrollReveal
+    │   ├── pages/           # Home, AdminLogin, Admin, NotFound
+    │   └── utils/api.js     # Axios instance + auth interceptor
+    └── .env.example         # frontend environment template
 ```
 
 ---
 
-## Run locally
+## Run Locally
 
 ```bash
 git clone https://github.com/rakeshkumar-mandal/rakesh-mandal-portfolio
@@ -76,19 +79,10 @@ cd rakesh-mandal-portfolio
 npm run install-all
 ```
 
-Create `server/.env`:
-
-```env
-PORT=5000
-MONGO_URI=your_mongodb_atlas_uri
-JWT_SECRET=your_random_secret_min_32_chars
-JWT_EXPIRE=7d
-RESEND_API_KEY=your_resend_api_key
-EMAIL_TO=where_you_want_notifications@gmail.com
-CLIENT_URL=http://localhost:5173
-ADMIN_EMAIL=admin@portfolio.com
-ADMIN_PASSWORD=YourSecurePassword123
-```
+1. Copy `server/.env.example` → `server/.env` and fill in your MongoDB, JWT, and Resend values.
+2. *(Optional)* Leave `VITE_API_URL` commented out in `client/.env` for local dev — Vite automatically proxies `/api` to `http://localhost:5000/api`.
+   In Vercel production settings, set `VITE_API_URL` to your deployed backend URL (e.g. `https://your-backend.onrender.com/api`).
+3. Seed the database and start both apps:
 
 ```bash
 npm run seed   # creates admin user + sample projects
@@ -97,11 +91,12 @@ npm run dev    # runs client (5173) + server (5000)
 
 ---
 
-## API endpoints
+## API Endpoints
 
 | Method | Endpoint | Auth | Description |
 |---|---|---|---|
 | POST | `/api/auth/login` | — | Admin login |
+| GET | `/api/auth/me` | ✓ | Current admin user |
 | GET | `/api/projects` | — | Public visible projects |
 | GET | `/api/projects/all` | ✓ | All projects (admin) |
 | POST | `/api/projects` | ✓ | Create project |
@@ -109,12 +104,9 @@ npm run dev    # runs client (5173) + server (5000)
 | DELETE | `/api/projects/:id` | ✓ | Delete project |
 | POST | `/api/contact` | — | Submit contact form |
 | GET | `/api/contact` | ✓ | View messages |
+| PUT | `/api/contact/:id/read` | ✓ | Mark message as read |
+| DELETE | `/api/contact/:id` | ✓ | Delete message |
 | POST | `/api/analytics` | — | Track page visit |
 | GET | `/api/analytics` | ✓ | View analytics |
-| GET | `/api/resume/download` | — | Download resume |
-
----
-
-## About me
-
-Final-year B.Tech CSE student, MERN stack developer focused on building real, working products rather than tutorial clones. Currently grinding DSA in C++ and preparing for SDE roles.
+| GET | `/api/resume/download` | — | Download resume PDF |
+| GET | `/api/github` | — | Cached GitHub profile & repo stats |

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { FiZap, FiKey, FiAlertCircle, FiArrowLeft } from 'react-icons/fi';
 import { useAuth } from '../context/AuthContext';
 
 export default function AdminLogin() {
@@ -55,8 +56,8 @@ export default function AdminLogin() {
             width: 60, height: 60, borderRadius: 16, margin: '0 auto 16px',
             background: 'linear-gradient(135deg, rgba(0,245,255,0.15), rgba(124,58,237,0.15))',
             border: '1px solid rgba(0,245,255,0.2)', display: 'flex',
-            alignItems: 'center', justifyContent: 'center', fontSize: 26
-          }}>⚡</div>
+            alignItems: 'center', justifyContent: 'center', fontSize: 26, color: 'var(--cyan)'
+          }}><FiZap /></div>
           <div style={{
             fontFamily: "'Space Grotesk', sans-serif", fontSize: 28, fontWeight: 700,
             background: 'linear-gradient(135deg, var(--cyan), var(--violet))',
@@ -68,7 +69,9 @@ export default function AdminLogin() {
         </div>
 
         {error && (
-          <div className="alert alert-error" style={{ marginBottom: 20 }}>❌ {error}</div>
+          <div className="alert alert-error" style={{ marginBottom: 20, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <FiAlertCircle /> {error}
+          </div>
         )}
 
         <form onSubmit={handleSubmit}>
@@ -100,16 +103,16 @@ export default function AdminLogin() {
             type="submit"
             className="form-submit"
             disabled={loading}
-            style={{ marginTop: 8 }}
+            style={{ marginTop: 8, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
           >
-            {loading ? '⏳ Signing in...' : '🔑 Sign In to Dashboard'}
+            {loading ? 'Signing in...' : <><FiKey /> Sign In to Dashboard</>}
           </button>
         </form>
 
         <div style={{ textAlign: 'center', marginTop: 24, paddingTop: 20, borderTop: '1px solid var(--border)' }}>
-          <a href="/" style={{ color: 'var(--muted)', fontSize: 13, textDecoration: 'none' }}>
-            ← Back to Portfolio
-          </a>
+          <Link to="/" style={{ color: 'var(--muted)', fontSize: 13, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <FiArrowLeft /> Back to Portfolio
+          </Link>
         </div>
       </div>
     </div>

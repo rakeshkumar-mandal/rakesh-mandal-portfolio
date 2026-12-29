@@ -5,10 +5,14 @@ const helmet = require('helmet');
 const morgan = require('morgan');
 const dotenv = require('dotenv');
 const path = require('path');
+const { apiLimiter } = require('./middleware/rateLimiter');
 
-dotenv.config();
+dotenv.config({ path: path.join(__dirname, '.env') });
 
 const app = express();
+
+// Trust first proxy (needed for accurate IPs and rate limiting on Render/Railway/Nginx)
+app.set('trust proxy', 1);
 
 // Security middleware
 app.use(helmet({ crossOriginResourcePolicy: false }));
@@ -17,13 +21,11 @@ app.use(cors({
   origin: process.env.CLIENT_URL || 'http://localhost:5173',
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-File-Name'],
 }));
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true }));
-
-// Static files for resume uploads
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true, limit: '1mb' }));
+app.use('/api', apiLimiter);
 
 // API Routes
 app.use('/api/auth', require('./routes/auth'));
@@ -31,6 +33,7 @@ app.use('/api/projects', require('./routes/projects'));
 app.use('/api/contact', require('./routes/contact'));
 app.use('/api/analytics', require('./routes/analytics'));
 app.use('/api/resume', require('./routes/resume'));
+app.use('/api/github', require('./routes/github'));
 
 // Health check
 app.get('/api/health', (req, res) => {

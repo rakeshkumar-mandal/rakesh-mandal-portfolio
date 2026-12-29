@@ -100,33 +100,34 @@ const seedDB = async () => {
     await mongoose.connect(process.env.MONGO_URI);
     console.log('✅ MongoDB Connected');
 
-    // Create admin user
-    const adminEmail = process.env.ADMIN_EMAIL || 'admin@portfolio.com';
-    const adminPassword = process.env.ADMIN_PASSWORD || 'Rcb@2027';
+    // Create admin user (require explicit env vars — never hardcode passwords)
+    const adminEmail = process.env.ADMIN_EMAIL;
+    const adminPassword = process.env.ADMIN_PASSWORD;
+    if (!adminEmail || !adminPassword) {
+      throw new Error('ADMIN_EMAIL and ADMIN_PASSWORD must be set in server/.env before seeding.');
+    }
     const adminExists = await User.findOne({ email: adminEmail });
 
     if (!adminExists) {
       await User.create({ email: adminEmail, password: adminPassword, name: 'Admin' });
-      console.log(`✅ Admin user created: ${adminEmail}`);
+      console.log(`Admin user created: ${adminEmail}`);
     } else {
-      // Force update password so .env changes always take effect
       adminExists.password = adminPassword;
       await adminExists.save();
-      console.log(`✅ Admin password updated: ${adminEmail}`);
+      console.log(`Admin password updated: ${adminEmail}`);
     }
 
     // Seed projects
     const projectCount = await Project.countDocuments();
     if (projectCount === 0) {
       await Project.insertMany(defaultProjects);
-      console.log(`✅ ${defaultProjects.length} projects seeded`);
+      console.log(`${defaultProjects.length} projects seeded`);
     } else {
-      console.log(`ℹ️  Projects already exist (${projectCount}). Skipping seed.`);
+      console.log(`Projects already exist (${projectCount}). Skipping seed.`);
     }
 
-    console.log('\n🎉 Database seeding complete!');
-    console.log(`📧 Admin Email: ${adminEmail}`);
-    console.log(`🔑 Admin Password: ${adminPassword}`);
+    console.log('\nDatabase seeding complete!');
+    console.log(`Admin Email: ${adminEmail}`);
     process.exit(0);
   } catch (err) {
     console.error('❌ Seeding failed:', err.message);

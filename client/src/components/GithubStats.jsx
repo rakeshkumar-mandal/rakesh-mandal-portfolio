@@ -1,79 +1,120 @@
-import { useEffect, useRef } from 'react';
+import { FiLayout, FiServer, FiDatabase, FiUploadCloud, FiArrowRight } from 'react-icons/fi';
 
-const languages = [
-  { name: 'JavaScript', pct: 65 },
-  { name: 'C++', pct: 20 },
-  { name: 'HTML/CSS', pct: 15 },
+const steps = [
+  {
+    step: '01',
+    icon: <FiLayout />,
+    title: 'UI & Frontend',
+    desc: 'Responsive, component-driven interfaces using React, modern CSS, and clean state management.',
+    tools: ['React.js', 'Tailwind CSS', 'Vite'],
+  },
+  {
+    step: '02',
+    icon: <FiServer />,
+    title: 'APIs & Backend',
+    desc: 'Structured REST APIs with Express, input validation, error handling, and JWT authentication.',
+    tools: ['Node.js', 'Express.js', 'JWT'],
+  },
+  {
+    step: '03',
+    icon: <FiDatabase />,
+    title: 'Database & Security',
+    desc: 'Clean MongoDB schemas with Mongoose, password hashing, Helmet headers, and rate limiting.',
+    tools: ['MongoDB', 'Mongoose', 'Helmet'],
+  },
+  {
+    step: '04',
+    icon: <FiUploadCloud />,
+    title: 'Deploy & Maintain',
+    desc: 'Environment-based configs, Git workflows, and live deployments with frontend/backend separation.',
+    tools: ['Git & GitHub', 'Vercel', 'Render'],
+  },
 ];
-
-const ghStats = [
-  { num: '342', label: 'Total Commits' },
-  { num: '15', label: 'Repositories' },
-  { num: '4', label: 'Pull Requests' },
-  { num: '3', label: 'Issues Resolved' },
-  { num: '2', label: 'Stars Earned' },
-  { num: '410', label: 'Contributions' },
-];
-
-function generateContribGrid() {
-  const cells = [];
-  for (let i = 0; i < 52 * 7; i++) {
-    const rand = Math.random();
-    let cls = 'contrib-cell';
-    if (rand > 0.85) cls += ' c4';
-    else if (rand > 0.7) cls += ' c3';
-    else if (rand > 0.5) cls += ' c2';
-    else if (rand > 0.35) cls += ' c1';
-    cells.push(cls);
-  }
-  return cells;
-}
 
 export default function GithubStats() {
-  const cellsRef = useRef(generateContribGrid());
-
   return (
-    <section id="github" style={{ paddingTop: 0 }}>
+    <section id="workflow" style={{ paddingTop: 0 }}>
       <div className="reveal">
-        <div className="section-label">GitHub Activity</div>
-        <h2 className="section-title">Code. Commit. <span className="grad-text">Repeat.</span></h2>
-        {/* Sub-heading ko safe kar diya gaya hai */}
-        <p className="section-sub">Tracking consistent code commits across personal projects, DSA practice, and freelance work.</p>
+        <div className="section-label">Engineering Process</div>
+        <h2 className="section-title">
+          How I <span className="grad-text">Build Apps</span>
+        </h2>
+        <p className="section-sub">
+          From UI design to backend security and live deployment — the full-stack workflow behind every project I ship.
+        </p>
+        <div className="mobile-swipe-hint">Swipe to explore →</div>
       </div>
+
       <div className="gh-section reveal">
-        <div className="gh-stats">
-          {ghStats.map(s => (
-            <div className="gh-stat" key={s.label}>
-              <div className="gh-num">{s.num}</div>
-              <div className="gh-label">{s.label}</div>
+        <div className="workflow-grid">
+          {steps.map((s) => (
+            <div
+              key={s.step}
+              className="gh-stat"
+              style={{
+                textAlign: 'left',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                gap: 14,
+              }}
+            >
+              <div>
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    marginBottom: 12,
+                  }}
+                >
+                  <span style={{ fontSize: 26, color: 'var(--cyan)', display: 'flex' }}>{s.icon}</span>
+                  <span
+                    style={{
+                      fontFamily: "'JetBrains Mono', monospace",
+                      fontSize: 12,
+                      color: 'var(--cyan)',
+                      opacity: 0.8,
+                    }}
+                  >
+                    {s.step}
+                  </span>
+                </div>
+                <div
+                  style={{
+                    fontFamily: "'Space Grotesk', sans-serif",
+                    fontSize: 17,
+                    fontWeight: 700,
+                    marginBottom: 8,
+                  }}
+                >
+                  {s.title}
+                </div>
+                <div style={{ fontSize: 13, color: 'var(--muted)', lineHeight: 1.6 }}>
+                  {s.desc}
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                {s.tools.map((tool) => (
+                  <span key={tool} className="proj-tag tag-cyan" style={{ fontSize: 10 }}>
+                    {tool}
+                  </span>
+                ))}
+              </div>
             </div>
           ))}
         </div>
 
-        <div style={{ marginBottom: 8 }}>
-          <span style={{ fontSize: 13, color: 'var(--muted2)', letterSpacing: '0.3px' }}>Contribution activity — last 12 months</span>
-        </div>
-        <div className="contrib-grid">
-          {cellsRef.current.map((cls, i) => (
-            <div className={cls} key={i} title={`${Math.floor(Math.random() * 8)} contributions`} />
-          ))}
-        </div>
-
-        <div style={{ marginTop: 28, marginBottom: 8 }}>
-          <span style={{ fontSize: 13, color: 'var(--muted2)', letterSpacing: '0.3px' }}>Most used languages</span>
-        </div>
-        <div className="langs-grid">
-          {languages.map(l => (
-            <div className="lang-item" key={l.name}>
-              <div className="lang-row">
-                <span>{l.name}</span>
-                <span className="lang-pct">{l.pct}%</span>
-              </div>
-              <div className="lang-bar">
-                <div className="lang-fill" style={{ width: `${l.pct}%` }} />
-              </div>
-            </div>
-          ))}
+        <div style={{ marginTop: 24, textAlign: 'right' }}>
+          <a
+            href="https://github.com/rakeshkumar-mandal"
+            target="_blank"
+            rel="noreferrer"
+            style={{ fontSize: 13, color: 'var(--cyan)', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 6 }}
+          >
+            Explore my code on GitHub <FiArrowRight />
+          </a>
         </div>
       </div>
     </section>

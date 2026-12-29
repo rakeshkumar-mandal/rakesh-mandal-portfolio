@@ -1,8 +1,9 @@
-import React from 'react'
-import { useState } from 'react'
-import { useEffect, useRef } from 'react';
-import profileImg from '../assets/profile.jpg'
-import * as THREE from 'three'
+import { useState, useEffect, useRef } from 'react';
+import { FiArrowRight, FiDownload } from 'react-icons/fi';
+import profileImg from '../assets/profile.jpg';
+import * as THREE from 'three';
+
+const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
 
 const roles = [
   'MERN Stack Developer',
@@ -22,22 +23,29 @@ export default function Hero() {
   // Typing animation
   useEffect(() => {
     let roleIdx = 0, charIdx = 0, deleting = false;
+    let timerId;
     const el = typingRef.current;
     if (!el) return;
     const type = () => {
       const current = roles[roleIdx];
       el.textContent = current.slice(0, charIdx);
       if (!deleting && charIdx < current.length) {
-        charIdx++; setTimeout(type, 80);
+        charIdx++;
+        timerId = setTimeout(type, 80);
       } else if (!deleting && charIdx === current.length) {
-        deleting = true; setTimeout(type, 1800);
+        deleting = true;
+        timerId = setTimeout(type, 1800);
       } else if (deleting && charIdx > 0) {
-        charIdx--; setTimeout(type, 40);
+        charIdx--;
+        timerId = setTimeout(type, 40);
       } else {
-        deleting = false; roleIdx = (roleIdx + 1) % roles.length; setTimeout(type, 200);
+        deleting = false;
+        roleIdx = (roleIdx + 1) % roles.length;
+        timerId = setTimeout(type, 200);
       }
     };
     type();
+    return () => clearTimeout(timerId);
   }, []);
 
   // Three.js background
@@ -66,8 +74,11 @@ export default function Hero() {
 
     camera.position.z = 30;
 
-  // Particles
-    const count = 3000;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isMobile = window.innerWidth < 768;
+
+    // Particles (lighter on mobile for smooth scrolling)
+    const count = isMobile ? 1000 : 3000;
 
     const geometry = new THREE.BufferGeometry();
 
@@ -123,6 +134,10 @@ export default function Hero() {
     let frameId;
 
     const animate = () => {
+      if (prefersReducedMotion) {
+        renderer.render(scene, camera);
+        return;
+      }
       frameId = requestAnimationFrame(animate);
 
       // Auto Rotation
@@ -167,9 +182,6 @@ export default function Hero() {
 }, []);
 
   return (
-  <>
-    <canvas id="canvas3d"></canvas>
-
     <section className="hero" style={{ maxWidth: '100%', paddingLeft: '7%', paddingRight: '7%' }}>
       <div className="hero-grid" style={{ maxWidth: 1200, margin: '0 auto' }}>
         <div>
@@ -189,17 +201,17 @@ export default function Hero() {
           </div>
           <p className="hero-desc">Final-year CSE student passionate about solving logical problems and building user-centric web apps. Strong foundation in Core CS fundamentals, currently exploring MERN stack (Next.js, MongoDB) and continuously grinding C++ DSA.</p>
           <div className="hero-btns">
-            <a href="#projects" className="btn-primary" onClick={e => { e.preventDefault(); document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' }); }}>View Projects →</a>
+            <a href="#projects" className="btn-primary" onClick={e => { e.preventDefault(); document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' }); }}>
+              View Projects <FiArrowRight />
+            </a>
             <a
-              href="https://rakeshkumarmandalportfolio.onrender.com/api/resume/download"
+              href={`${API_BASE_URL}/resume/download`}
               className="btn-outline"
               target="_blank"
               rel="noreferrer"
             >
-              ⬇ Download Resume
+              <FiDownload /> Download Resume
             </a>
-
-            {/* <a href="#contact" className="btn-ghost" onClick={e => { e.preventDefault(); document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' }); }}>Contact Me</a> */} 
           </div>
         </div>
         <div className="profile-card">
@@ -218,7 +230,7 @@ export default function Hero() {
           <div className="profile-name">Rakesh Kumar Mandal</div>
           <div className="profile-title">MERN STACK DEVELOPER</div>
           <div className="profile-tags">
-            {['React','Node.js','MongoDB','TypeScript','C++'].map(t => (
+            {['React', 'Node.js', 'Express', 'MongoDB', 'C++'].map(t => (
               <span className="tag" key={t}>{t}</span>
             ))}
           </div>
@@ -230,6 +242,5 @@ export default function Hero() {
         </div>
       </div>
     </section>
-  </>
   );
 }

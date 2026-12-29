@@ -3,8 +3,17 @@ const router = express.Router();
 const jwt = require('jsonwebtoken');
 const { body, validationResult } = require('express-validator');
 const User = require('../models/User');
-const { verifyToken } = require('../middleware/auth');
+const { verifyToken, COOKIE_NAME } = require('../middleware/auth');
 const { authLimiter } = require('../middleware/rateLimiter');
+
+const isProd = process.env.NODE_ENV === 'production';
+
+const cookieOptions = {
+  httpOnly: true,
+  secure: isProd,
+  sameSite: isProd ? 'none' : 'lax',
+  maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+};
 
 // POST /api/auth/login
 router.post(
@@ -23,7 +32,6 @@ router.post(
 
       const { email, password } = req.body;
 
-      // Find user with password field
       const user = await User.findOne({ email }).select('+password');
 
       if (!user || !(await user.matchPassword(password))) {
@@ -39,10 +47,11 @@ router.post(
         { expiresIn: process.env.JWT_EXPIRE || '7d' }
       );
 
+      res.cookie(COOKIE_NAME, token, cookieOptions);
+
       res.json({
         success: true,
         message: 'Login successful',
-        token,
         user: {
           id: user._id,
           email: user.email,
@@ -55,6 +64,16 @@ router.post(
     }
   }
 );
+
+// POST /api/auth/logout
+router.post('/logout', (req, res) => {
+  res.clearCookie(COOKIE_NAME, {
+    httpOnly: true,
+    secure: isProd,
+    sameSite: isProd ? 'none' : 'lax',
+  });
+  res.json({ success: true, message: 'Logged out successfully' });
+});
 
 // GET /api/auth/me
 router.get('/me', verifyToken, async (req, res) => {

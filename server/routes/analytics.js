@@ -33,8 +33,35 @@ router.get('/', verifyToken, async (req, res) => {
     today.setHours(0, 0, 0, 0);
     const todayVisits = await Analytics.countDocuments({ createdAt: { $gte: today } });
 
-    const last7Days = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+    const last7Days = new Date();
+    last7Days.setHours(0, 0, 0, 0);
+    last7Days.setDate(last7Days.getDate() - 6);
     const weekVisits = await Analytics.countDocuments({ createdAt: { $gte: last7Days } });
+
+    // Daily visits for the last 7 days (oldest → today)
+    const rawDaily = await Analytics.aggregate([
+      { $match: { createdAt: { $gte: last7Days } } },
+      {
+        $group: {
+          _id: {
+            $dateToString: { format: '%Y-%m-%d', date: '$createdAt' },
+          },
+          count: { $sum: 1 },
+        },
+      },
+    ]);
+    const dailyMap = new Map(rawDaily.map((d) => [d._id, d.count]));
+    const dailyVisits = [];
+    for (let i = 0; i < 7; i++) {
+      const dt = new Date(last7Days);
+      dt.setDate(last7Days.getDate() + i);
+      const iso = dt.toISOString().slice(0, 10);
+      dailyVisits.push({
+        date: iso,
+        label: dt.toLocaleDateString('en-US', { weekday: 'short' }),
+        count: dailyMap.get(iso) || 0,
+      });
+    }
 
     const uniqueIPs = await Analytics.distinct('ipAddress');
     const recentVisits = await Analytics.find().sort({ createdAt: -1 }).limit(20);
@@ -52,6 +79,7 @@ router.get('/', verifyToken, async (req, res) => {
         todayVisits,
         weekVisits,
         uniqueVisitors: uniqueIPs.length,
+        dailyVisits,
         pageBreakdown,
         recentVisits,
       },
